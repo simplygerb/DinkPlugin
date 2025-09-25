@@ -1525,13 +1525,24 @@ public interface DinkPluginConfig extends Config {
     }
 
     @ConfigItem(
+        keyName = "killCountRaidsOnly",
+        name = "Raids Only",
+        description = "Only notify for raid completions",
+        position = 96,
+        section = killCountSection
+    )
+    default boolean killCountRaidsOnly() {
+        return false;
+    }
+
+    @ConfigItem(
         keyName = "killCountMessage",
         name = "Notification Message",
         description = "The message to be sent to the webhook.<br/>" +
             "Use %USERNAME% to insert your username<br/>" +
             "Use %BOSS% to insert the NPC name<br/>" +
             "Use %COUNT% to insert the kill count",
-        position = 96,
+        position = 97,
         section = killCountSection
     )
     default String killCountMessage() {
@@ -1546,7 +1557,7 @@ public interface DinkPluginConfig extends Config {
             "Use %BOSS% to insert the NPC name<br/>" +
             "Use %COUNT% to insert the kill count<br/>" +
             "Use %TIME% to insert the completion time",
-        position = 97,
+        position = 98,
         section = killCountSection
     )
     default String killCountBestTimeMessage() {

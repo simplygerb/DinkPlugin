@@ -22,6 +22,8 @@ import org.jetbrains.annotations.VisibleForTesting;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.time.Duration;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -41,6 +43,7 @@ public class KillCountNotifier extends BaseNotifier {
     private static final Pattern TIME_REGEX = Pattern.compile("(?:Duration|time|Subdued in):? (?<time>[\\d:]+(?:.\\d+)?)\\.?(?: Personal best: (?<pbtime>[\\d:+]+(?:.\\d+)?))?", Pattern.CASE_INSENSITIVE);
 
     private static final String BA_BOSS_NAME = "Penance Queen";
+    private static final String[] RAID_BOSS_NAMES = {"Chambers of Xeric", "Theatre of Blood", "Tombs of Amascut"};
 
     /**
      * The maximum number of ticks to hold onto a fight duration without a corresponding boss name.
@@ -125,6 +128,12 @@ public class KillCountNotifier extends BaseNotifier {
         boolean isPb = data.isPersonalBest() == Boolean.TRUE;
         boolean ba = data.getBoss().equals(BA_BOSS_NAME);
         if (!checkKillInterval(data.getCount(), isPb) && !ba)
+            return;
+
+        // ensure boss is a raid if raids only config is true
+        List<String> raidsList = Arrays.asList(RAID_BOSS_NAMES);
+        boolean isRaid = raidsList.stream().anyMatch(data.getBoss()::startsWith);
+        if (config.killCountRaidsOnly() && !isRaid)
             return;
 
         // populate personalBest if absent
